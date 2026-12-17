@@ -1,0 +1,11 @@
+{
+  "challenge": "browser",
+  "run": [
+    "node",
+    "app/main.js"
+  ],
+  "stage": 1,
+  "passed": [],
+  "hintsSeen": {},
+  "autoCommit": true
+}
