@@ -5,7 +5,9 @@
     "app/main.js"
   ],
   "stage": 1,
-  "passed": [],
+  "passed": [
+    1
+  ],
   "hintsSeen": {},
   "autoCommit": true
 }
