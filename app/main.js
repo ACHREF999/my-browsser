@@ -33,6 +33,9 @@ function parseHead(head){
 
 
 const browserName = 'myBrowsser'
+const bodySep = '\r\n\r\n'
+let handled = false
+
 
 function main() {
     const [command, args] = [process.argv[2] , process.argv.slice(3)];
@@ -68,18 +71,38 @@ function main() {
     const [host, port = "80"] = hostAndPort.split(":");
 
     const socket = net.createConnection({ host, port: Number(port) }, () => {
-        socket.write(`GET ${path} HTTP/1.0\r\n` + `Host: ${hostAndPort}\r\n` + `User-Agent: ${browserName}\r\n` + `\r\n`);
+        socket.write(`GET ${path} HTTP/1.1\r\n` + `Host: ${hostAndPort}\r\n` + `User-Agent: ${browserName}\r\n` + `\r\n`);
     });
     let chunks = []
-    // For now, print everything the server sends back.
-    socket.on("data", (chunk) => {
-        chunks.push(chunk)
-    
-    });
+    let contentLength = null;
 
-    socket.on('end',()=>{
+    function getContentLength(head){
+        // const temp = Buffer.concat(chunks).toString()
+        // if(temp.indexOf(bodySep)==-1){
+        //     console.log('No bodysep yet')
+        //     console.log(temp)
+        //     return null
+        // }
+        const headObj = parseHead(head)
+        // console.log(headObj.headers)
+        for (const [key,value] of headObj.headers){
+            
+            // console.log(key)
+            if(key.trim().toLowerCase()=='Content-Length'.toLowerCase()){
+                // console.log(key)
+                // console.log('FOUND THE CONTENT LENGTH',parseInt(value.trim()))
+                return parseInt(value)
+            }
+
+            
+        }
+        return null
+
+    }
+
+    function handleResponse(chunks){
         const httpResponse = Buffer.concat(chunks).toString()
-        const bodySep = '\r\n\r\n'
+
 
         
         const [head,body] = [httpResponse.slice(0,httpResponse.indexOf(bodySep)),httpResponse.slice(httpResponse.indexOf(bodySep)+bodySep.length)]
@@ -93,9 +116,44 @@ function main() {
         }
         
         console.log(body)
+    }
+
+    // For now, print everything the server sends back.
+    socket.on("data", (chunk) => {
+        
+        chunks.push(chunk)
+        request = Buffer.concat(chunks).toString()
+        if(request.indexOf(bodySep)!== -1){
+            head = request.slice(0,request.indexOf(bodySep))
+            restBody = request.slice(request.indexOf(bodySep)+bodySep.length)
+            contentLength = getContentLength(head)
+            bodyLen = Buffer.from(restBody).length
+            if(contentLength && (bodyLen ==contentLength)){
+                // console.log(contentLength)
+                if(!handled){
+
+                    handleResponse(chunks);
+                    socket.end()
+                    chunks = []
+                    handled = true
+                }
+            }
+
+        }
+    });
+
+    socket.on('end',()=>{
+        if(!handled){
+
+            handleResponse(chunks)
+        }
+        else{
+            handled = false
+        }
+        chunks = []
+        
     })
 
-    chunks = []
 }
 
 main();
