@@ -50,7 +50,7 @@ async function main() {
             console.log('')
         }
         
-        console.log(response.body)
+        console.log(response.body.toString())
     }
 
     handleResponse(response);

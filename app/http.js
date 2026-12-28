@@ -107,32 +107,55 @@ class HttpResponseParser{
         this.contentLength = null;
         this.handled = false;
         this.result = {
+            status:null,
             statusLine:null,
             headers:null,
             body:null
         }
     }
 
+    static extractStatus(statusLine){
+        let rest = statusLine;
+        const HTTPver = statusLine.slice(0,statusLine.indexOf(' '))
+        rest = statusLine.slice(statusLine.indexOf(' ')+1)
+        const status = rest.slice(0,rest.indexOf(' '))
+        rest = rest.slice(rest.indexOf(' ')+1)
+        const description = rest
+        return {
+            HTTPver,
+            status,
+            description
+        }
+    }
+
     static parseHead(head){
 
-        statusLine = head.slice(0,head.indexOf('\r\n'))
-        headers = head.slice(head.indexOf('\r\n')+'\r\n'.length)
+        const statusLine = head.slice(0,head.indexOf(CRLF))
+        const {HTTPver,status,description} = HttpResponseParser.extractStatus(statusLine);
+        // console.log('hello')
+        // console.log(
+            // {HTTPver,status,description}
+        // )
+        let headers = head.slice(head.indexOf(CRLF)+CRLF.length)
 
-        let headers = headers.split('\r\n')
+        headers = headers.split(CRLF)
 
 
-        headersArrayDict = []
+        let headersArrayDict = []
 
         for (let header of headers){
             let headerKey = header.slice(0,header.indexOf(':'))
             let headerValue = header.slice(header.indexOf(':')+1)
-            headersArrayDict.push([headerKey,headerValue]);
+            headersArrayDict.push([headerKey.trim().toLowerCase(),headerValue.trim().toLowerCase()]);
 
         }
 
         return {
-            'statusLine':statusLine,
-            'headers':headersArrayDict
+            status,
+            HTTPver,
+            description,
+            statusLine,
+            headers:headersArrayDict
             }
     }
 
@@ -151,7 +174,7 @@ class HttpResponseParser{
                     result.body = null;
                     result.finished = false
                 }else{
-                    result.body = body.toString();
+                    result.body = body;
                     result.finished= true;
                 }
                 
@@ -193,7 +216,7 @@ class HttpResponseParser{
                     }
 
                     if(currChunkLength==0){
-                        result.body = Buffer.concat(bodyChunks).toString();
+                        result.body = Buffer.concat(bodyChunks);
                         result.finished = true
                     }
 
@@ -252,7 +275,7 @@ class HttpResponseParser{
                 if(Buffer.concat(this.chunks).includes(HEAD_BODY_DELIM_BUF)){
                     let Bytes = Buffer.concat(this.chunks);
                     let head = Bytes.toString().slice(0,Bytes.indexOf(HEAD_BODY_DELIM_BUF));
-                    let headObj = parseHead(head); // we get statusLine and headers
+                    let headObj = HttpResponseParser.parseHead(head); // we get statusLine and headers
                     
                     let modeObj = HttpResponseParser.determineMode(headObj);
                     this.mode = modeObj.mode;
@@ -260,6 +283,7 @@ class HttpResponseParser{
 
 
                     this.result.statusLine = headObj.statusLine;
+                    this.result.status = parseInt(headObj.status);
                     this.result.headers = headObj.headers;
 
                     
@@ -315,7 +339,7 @@ class HttpResponseParser{
             return false
         }
         if(this.state == STATE.READING_BODY){
-            const body = Buffer.concat(this.chunks).toString()
+            const body = Buffer.concat(this.chunks)
             this.result.body = body;
             this.state = STATE.DONE;
             this.handled = true;
