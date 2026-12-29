@@ -18,51 +18,7 @@ const HEAD_BODY_DELIM_BUF = Buffer.from(HEAD_BODY_DELIM);
 const CRLF = '\r\n'
 const CRLF_BUF = Buffer.from(CRLF);
 
-function parseHead(head){
 
-    let statusLine = head.slice(0,head.indexOf('\r\n'))
-    let headers = head.slice(head.indexOf('\r\n')+'\r\n'.length)
-
-    headers = headers.split('\r\n')
-
-
-    let headersArrayDict = []
-
-    for (let header of headers){
-        let headerKey = header.slice(0,header.indexOf(':'))
-        let headerValue = header.slice(header.indexOf(':')+1)
-        headersArrayDict.push([headerKey,headerValue]);
-
-    }
-
-    return {
-        'statusLine':statusLine,
-        'headers':headersArrayDict
-    }
-
-}
-
-
-function getProvisionedLength(head){
-
-        const headObj = parseHead(head)
-        for (const [key,value] of headObj.headers){
-            
-            if(key.trim().toLowerCase() =='Transfer-Encoding'.toLowerCase() ){
-                return [null, true]
-
-            }
-            if(key.trim().toLowerCase()=='Content-Length'.toLowerCase()){
-                // console.log(key,value)
-                return [parseInt(value) , false]
-            }
-
-            
-        }
-
-        return [null,null]
-
-    }
 
 
 /*
@@ -82,14 +38,15 @@ function getProvisionedLength(head){
     }
 
 */
-function URL2Obj(url){
-        const rest = url.slice("http://".length);
-        const slash = rest.indexOf("/");
-        const hostAndPort = slash === -1 ? rest : rest.slice(0, slash);
-        const path = slash === -1 ? "/" : rest.slice(slash);
-        const [host, port = "80"] = hostAndPort.split(":");
+export function URL2Obj(url){
+    const scheme = url.slice(0,url.indexOf('//'))
+    const rest = url.slice(url.indexOf('//') + '//'.length);
+    const slash = rest.indexOf("/");
+    const hostAndPort = slash === -1 ? rest : rest.slice(0, slash);
+    const path = slash === -1 ? "/" : rest.slice(slash);
+    const [host, port = "80"] = hostAndPort.split(":");
 
-        return {host,port,path,hostAndPort}
+    return {host,port,path,hostAndPort,scheme}
 }
 
 
