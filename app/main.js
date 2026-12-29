@@ -4,7 +4,9 @@
 // The stage's instructions explain each part: run `learncraft read`.
 
 //import net from 'node:net'
-import {request,URL2Obj} from './http.js'
+import { parseArgs } from './cli.js';
+import {request} from './http.js'
+import { resolveURL,URL2Obj } from './url.js';
 //const {request} = require('./http');
 
 
@@ -55,82 +57,20 @@ function getHeader(response,_key){
 
 }
 
-function resolveURL(baseURL,secondURL){
-    const {host,port,path,hostAndPort,scheme} = URL2Obj(baseURL)
-    // console.log({host,port,path,hostAndPort,scheme} )
-    let resolvedURL =''
-    if(secondURL.indexOf('://') > 0){
-        resolvedURL = secondURL
-    }else{
-        if(secondURL.startsWith('//')){
-            resolvedURL = scheme + secondURL
-        }else {
-            if(secondURL.startsWith('/')){
-                resolvedURL = scheme+'//'+hostAndPort+secondURL
-            }else{
-                if(secondURL.startsWith('?')){
-                    resolvedURL = baseURL + secondURL
-                }else{
-                    // we replace the last segment of the baseURL with the secondURL
-                    if(path.length<=1){
-                        resolvedURL = baseURL + '/' + secondURL
-                    }else{
 
-                        let segments = path.startsWith('/') ? path.slice(1).split('/') : path.split('/')
-                        segments.pop()
-                        segments = [...segments, ...secondURL.split('/')]
-                        resolvedURL = scheme + '//' + hostAndPort + '/' + segments.join('/')
-                    }
-                }
-            }
-        }
-    }
-
-
-    return resolvedURL
-}
 
 const COMMANDS = ['fetch','resolve']
 
 async function main() {
-    const [command, args] = [process.argv[2] , process.argv.slice(3)];
+    const {command,flags,url,secondUrl} = parseArgs(process.argv)
 
-    if (!COMMANDS.includes(command)) {
-        console.error(`Unknown command: ${command}`);
-        process.exit(1);
-    }
-    let flags = {}
-    let url = null;
-    let secondUrl = null
-    for (let arg of args) {
-        if(arg.startsWith('-')){
-            flags[arg] = true
-        }
-        else{
-            if(!url){
-                url = arg
-            }else{
-                secondUrl = arg
-            }
-        }
-    }
-
-    if (!url){
-        console.error(`No Url provided: ${command}`);
-        process.exit(1);
-    }
-
-    if(command == 'resolve' && !secondUrl){
-        console.error(`No second Url provided: ${command}`);
-        process.exit(1);
-
-    }
-    // "http://localhost:4567/grape" -> host "localhost", port 4567, path "/grape"
     if(command== 'resolve'){
         const resolvedURL = resolveURL(url,secondUrl);
         console.log(resolvedURL);
         process.exit(0)
     }
+
+
     let redirectRetries = 0;
     let currentUrl = url;
     let response = null;

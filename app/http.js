@@ -1,5 +1,7 @@
 'use strict';
 import net from 'node:net';
+import { URL2Obj } from './url.js';
+
 
 const STATE = Object.freeze({
     READING_HEAD:Symbol('READING_HEAD'),
@@ -38,16 +40,7 @@ const CRLF_BUF = Buffer.from(CRLF);
     }
 
 */
-export function URL2Obj(url){
-    const scheme = url.slice(0,url.indexOf('//'))
-    const rest = url.slice(url.indexOf('//') + '//'.length);
-    const slash = rest.indexOf("/");
-    const hostAndPort = slash === -1 ? rest : rest.slice(0, slash);
-    const path = slash === -1 ? "/" : rest.slice(slash);
-    const [host, port = "80"] = hostAndPort.split(":");
 
-    return {host,port,path,hostAndPort,scheme}
-}
 
 
 
