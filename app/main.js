@@ -11,7 +11,49 @@ import {request} from './http.js'
 
 const browserName = 'myBrowsser'
 const bodySep = '\r\n\r\n'
+const MAX_REDIRECT_RETRIES = 10;
 
+
+
+function handleResponse(response,flags){
+    
+    if(flags['-i']){
+        console.log(response.statusLine)
+        for(const [key,value] of response.headers){
+            console.log(`${key.toLowerCase()}: ${value.trim()}`)
+        }
+        console.log('')
+    }
+    
+    console.log(response.body.toString())
+}
+
+
+function isRedirect(response) {
+    let location = null;
+    for (let [key,value] of response.headers){
+        if(key.toLowerCase().trim() == 'location'){
+            location = value.trim().toLowerCase();
+            break;
+        }
+    }
+    return (((response.status - (response.status%100) )/ 100) === 3) && (location !== null)
+}
+
+
+function getHeader(response,_key){
+    let result = [];
+    for (let [key,value] of response.headers){
+        if(key.toLowerCase().trim() == _key.toLowerCase().trim()){
+            result.push( value.trim().toLowerCase() );
+            
+        }
+    }
+
+    return result
+
+
+}
 
 async function main() {
     const [command, args] = [process.argv[2] , process.argv.slice(3)];
@@ -37,23 +79,29 @@ async function main() {
     }
     // "http://localhost:4567/grape" -> host "localhost", port 4567, path "/grape"
 
-
-    const response = await request(url,null,browserName)
-
-    function handleResponse(response){
-        
-        if(flags['-i']){
-            console.log(response.statusLine)
-            for(const [key,value] of response.headers){
-                console.log(`${key.toLowerCase()}: ${value.trim()}`)
-            }
-            console.log('')
+    let redirectRetries = 0;
+    let currentUrl = url;
+    let response = null;
+    while(redirectRetries < MAX_REDIRECT_RETRIES){
+        response = await request(currentUrl,null,browserName)
+        const redirect = isRedirect(response)
+        if( redirect ){
+            redirectRetries += 1;
+            currentUrl = getHeader(response,'Location')[0]
         }
-        
-        console.log(response.body.toString())
+        else{
+            break;
+        }
     }
 
-    handleResponse(response);
+    if(redirectRetries == MAX_REDIRECT_RETRIES){
+        console.error('too many redirects');
+        exit(1);
+    }
+
+
+
+    handleResponse(response,flags);
 
 }
 
