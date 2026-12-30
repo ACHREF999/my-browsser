@@ -1,6 +1,7 @@
 'use strict';
 import net from 'node:net';
 import { URL2Obj } from './url.js';
+import tls from 'node:tls';
 
 
 const STATE = Object.freeze({
@@ -311,10 +312,28 @@ export function request(url,method=null,browserName=null){
     
         const parser = new HttpResponseParser(url);
     
-        const {host,port,path,hostAndPort} = URL2Obj(url)
-        const socket = net.createConnection({ host, port: Number(port) }, () => {
-            socket.write(`GET ${path} HTTP/1.1\r\n` + `Host: ${hostAndPort}\r\n` + `User-Agent: ${browserName}\r\n` + `\r\n`);
-        });
+        const {host,port,path,hostAndPort,scheme} = URL2Obj(url)
+        let socket = null;
+        switch (scheme) {
+            case 'http:':
+                socket = net.createConnection({ host, port: Number(port)  },() => {
+                    socket.write(`GET ${path} HTTP/1.1\r\n` + `Host: ${hostAndPort}\r\n` + `User-Agent: ${browserName}\r\n` + `\r\n`);
+                });
+                break;
+                
+            case 'https:':
+                socket = tls.connect({ host, port: Number(port) , serverName:host },() => {
+                    socket.write(`GET ${path} HTTP/1.1\r\n` + `Host: ${hostAndPort}\r\n` + `User-Agent: ${browserName}\r\n` + `\r\n`);
+                });
+                break;
+
+        
+            default:
+                break;
+        }
+        
+        
+        
     
     
         socket.on('data', (chunk) =>{

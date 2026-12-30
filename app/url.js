@@ -6,7 +6,11 @@ export function URL2Obj(url){
     const slash = rest.indexOf("/");
     const hostAndPort = slash === -1 ? rest : rest.slice(0, slash);
     const path = slash === -1 ? "/" : rest.slice(slash);
-    const [host, port = "80"] = hostAndPort.split(":");
+    
+    let defaultPort = '80'
+    if(scheme=='https:') defaultPort = '443'
+
+    const [host, port = defaultPort] = hostAndPort.split(":");
 
     return {host,port,path,hostAndPort,scheme}
 }
