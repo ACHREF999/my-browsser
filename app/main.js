@@ -5,6 +5,7 @@
 
 //import net from 'node:net'
 import { parseArgs } from './cli.js';
+import { removeTags , decodeCharacterEntities} from './html.js';
 import {request} from './http.js'
 import { load } from './load.js';
 import { resolve,URL2Obj, URL_TYPE } from './url.js';
@@ -31,6 +32,14 @@ function handleFetch(response,flags){
     console.log(response.body.toString())
 }
 
+function handleResolve(resolvedURL){
+    console.log(resolvedURL);
+}
+
+function handleText(bodyText,flags){
+    console.log(bodyText)
+}
+
 
 
 
@@ -40,7 +49,7 @@ async function main() {
 
     if(command== 'resolve'){
         const resolvedURL = resolve(url,secondUrl);
-        console.log(resolvedURL);
+        handleResolve(resolvedURL)
         process.exit(0)
     }
 
@@ -49,29 +58,14 @@ async function main() {
         handleFetch(response,flags);
         process.exit(0)
     }
-
+    
     if(command == 'text'){
         const response = await load(url)
-        const bodyText  = response.body.toString('utf8')
-        let isTag = false;
-        let finalText = ''
-        for (let char of bodyText){
-            if(char =='<'){
-                isTag = true;
-                continue;
-            }
-            if(char == '>'){
-                isTag = false;
-                continue;
-            }
-            if(isTag){
-                continue;
-            }
-            finalText += char;
+        let cleanedBody = removeTags(response.body)
+        cleanedBody = decodeCharacterEntities(cleanedBody)
 
-        }
-
-        console.log(finalText)
+        handleText(cleanedBody,flags)
+        process.exit(0)
     }
 
 
