@@ -18,7 +18,7 @@ const bodySep = '\r\n\r\n'
 
 
 
-function handleResponse(response,flags){
+function handleFetch(response,flags){
     
     if(flags['-i']){
         console.log(response.statusLine)
@@ -34,7 +34,6 @@ function handleResponse(response,flags){
 
 
 
-const COMMANDS = ['fetch','resolve']
 
 async function main() {
     const {command,flags,url,secondUrl} = parseArgs(process.argv)
@@ -45,11 +44,39 @@ async function main() {
         process.exit(0)
     }
 
-    const response = await load(url)
+    if(command == 'fetch'){
+        const response = await load(url)
+        handleFetch(response,flags);
+        process.exit(0)
+    }
+
+    if(command == 'text'){
+        const response = await load(url)
+        const bodyText  = response.body.toString('utf8')
+        let isTag = false;
+        let finalText = ''
+        for (let char of bodyText){
+            if(char =='<'){
+                isTag = true;
+                continue;
+            }
+            if(char == '>'){
+                isTag = false;
+                continue;
+            }
+            if(isTag){
+                continue;
+            }
+            finalText += char;
+
+        }
+
+        console.log(finalText)
+    }
 
 
 
-    handleResponse(response,flags);
+
 
 }
 

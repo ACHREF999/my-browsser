@@ -1,4 +1,5 @@
-const COMMANDS = ['fetch','resolve']
+import { COMMANDS } from "./CONFIG.js";
+
 
 export function parseArgs(argv){
         const [command, args] = [argv[2] , argv.slice(3)];
