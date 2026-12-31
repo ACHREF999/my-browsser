@@ -70,7 +70,7 @@ function resolveDirectoryChange(url){
     return resolvedURL
 }
 
-export function resolveURL(baseURL,secondURL){
+export function resolve(baseURL,secondURL){
     const {host,port,path,hostAndPort,scheme} = URL2Obj(baseURL)
     // console.log({host,port,path,hostAndPort,scheme} )
     let resolvedURL =''
