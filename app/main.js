@@ -5,10 +5,13 @@
 
 //import net from 'node:net'
 import { parseArgs } from './cli.js';
+import { BROWSER_NAME } from './CONFIG.js';
 import { removeTags , decodeCharacterEntities} from './html.js';
 import {request} from './http.js'
 import { load } from './load.js';
 import { resolve,URL2Obj, URL_TYPE } from './url.js';
+import {Window} from 'skia-canvas'
+
 
 //const {request} = require('./http');
 
@@ -67,6 +70,10 @@ async function main() {
         handleText(cleanedBody,flags)
         process.exit(0)
     }
+
+    const window = new Window(800,600,{title:BROWSER_NAME})
+    window.ctx.font = '16px serif'
+    window.ctx.fillText('Hello',8,20);
 
 
 

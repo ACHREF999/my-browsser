@@ -2,12 +2,14 @@ import { COMMANDS } from "./CONFIG.js";
 
 
 export function parseArgs(argv){
-        const [command, args] = [argv[2] , argv.slice(3)];
+    const [command, args] = [argv[2] , argv.slice(3)];
 
-            if (!COMMANDS.includes(command)) {
-        console.error(`Unknown command: ${command}`);
-        process.exit(1);
-    }
+    // if (!COMMANDS.includes(command)) {
+    //     console.error(`Unknown command: ${command}`);
+    //     process.exit(1);
+    // }
+
+
     let flags = {}
     let url = null;
     let secondUrl = null
@@ -24,10 +26,10 @@ export function parseArgs(argv){
         }
     }
 
-    if (!url){
-        console.error(`No Url provided: ${command}`);
-        process.exit(1);
-    }
+    // if (!url){
+    //     console.error(`No Url provided: ${command}`);
+    //     process.exit(1);
+    // }
 
     if(command == 'resolve' && !secondUrl){
         console.error(`No second Url provided: ${command}`);

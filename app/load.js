@@ -1,7 +1,7 @@
 import { URL2Obj,URL_TYPE,resolve } from "./url.js";
 import { request } from "./http.js";
 import { readFile } from 'node:fs/promises';
-import { browserName } from "./CONFIG.js";
+import { BROWSER_NAME } from "./CONFIG.js";
 
 export const MAX_REDIRECT_RETRIES = 10;
 
@@ -56,7 +56,7 @@ export async function load(url){
     let currentUrl = url;
     let response = null;
     while(redirectRetries < MAX_REDIRECT_RETRIES){
-        response = await request(currentUrl,null,browserName)
+        response = await request(currentUrl,null,BROWSER_NAME)
         const redirect = isRedirect(response)
         if( redirect ){
             redirectRetries += 1;

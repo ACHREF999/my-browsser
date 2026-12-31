@@ -38,7 +38,7 @@ function resolveCode(code){
     if(code.startsWith('&#')){
         let base = 10;
         let offset = 2;
-        if(code.startsWith('&#x')){
+        if(code.toLowerCase().startsWith('&#x')){
             base = 16
             offset = 3
         }

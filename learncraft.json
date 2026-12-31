@@ -4,7 +4,7 @@
     "node",
     "app/main.js"
   ],
-  "stage": 14,
+  "stage": 15,
   "passed": [
     1,
     2,
@@ -19,7 +19,8 @@
     11,
     12,
     13,
-    14
+    14,
+    15
   ],
   "hintsSeen": {},
   "autoCommit": true
