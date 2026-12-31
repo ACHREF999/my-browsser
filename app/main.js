@@ -6,7 +6,9 @@
 //import net from 'node:net'
 import { parseArgs } from './cli.js';
 import {request} from './http.js'
-import { resolveURL,URL2Obj } from './url.js';
+import { resolveURL,URL2Obj, URL_TYPE } from './url.js';
+import { readFile } from 'node:fs/promises';
+
 //const {request} = require('./http');
 
 
@@ -70,6 +72,25 @@ async function main() {
         process.exit(0)
     }
 
+    const urlOBJ = URL2Obj(url);
+    if(urlOBJ.type == URL_TYPE.FILE){
+        const content = await readFile(urlOBJ.path,'utf-8');
+        console.log(content)
+        return
+    }
+    if(urlOBJ.type == URL_TYPE.DATA){
+        const {scheme, mediaType,encoding,data} = urlOBJ
+        let content ;
+        if(encoding){
+            content = Buffer.from(data,'base64').toString()
+
+        }else{
+            content = decodeURIComponent(data)
+        }
+
+        console.log(content)
+        return
+    }
 
     let redirectRetries = 0;
     let currentUrl = url;
