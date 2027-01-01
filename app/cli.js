@@ -1,4 +1,5 @@
 import { COMMANDS } from "./CONFIG.js";
+import { isURL } from "./url.js";
 
 export const NON_BOOLEAN_ARGS = ['--width']
 
@@ -48,6 +49,13 @@ export function parseArgs(argv){
 
     }
     // "http://localhost:4567/grape" -> host "localhost", port 4567, path "/grape"
+    
+
+    if(command && isURL(command)){
+        return {
+            command:null,flags,url:command,secondUrl
+        }
+    }
     
 
     return {command,flags,url,secondUrl}

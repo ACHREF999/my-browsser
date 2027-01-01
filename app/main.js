@@ -80,8 +80,17 @@ async function main() {
         const response = await load(url)
         let cleanedBody = removeTags(response.body)
         cleanedBody = decodeCharacterEntities(cleanedBody)
+        const testFont = {
+            measure : (word)=>{
+                return {
+                    width:word.length * 8,
+                    ascent:12,
+                    descent:4,
+                }
+            }
+        }
         flags['--width'] = flags['--width'] || WINDOW_WIDTH
-        const words = layout(cleanedBody,flags)
+        const words = layout(cleanedBody,flags,testFont)
 
 
         words.forEach(value=>{
@@ -91,7 +100,38 @@ async function main() {
         process.exit(0)
 
     }
+    if(!command && url){
+        const response = await load(url)
+        let cleanedBody = decodeCharacterEntities(removeTags(response.body))
+        const window = new Window(WINDOW_WIDTH,WINDOW_HEIGHT,{title:BROWSER_NAME})
+        window.ctx.font = '16px serif'
+
+        const font = {
+            measure : (word)=>{
+                let wordMeasure = window.ctx.measureText(word)
+                return {
+                    width:wordMeasure.width,
+                    ascent:wordMeasure.fontBoundingBoxAscent,
+                    descent:wordMeasure.fontBoundingBoxDescent,
+                }
+            }
+        }
+        flags['--width'] = flags['--width'] || WINDOW_WIDTH
+
+
+        const words = layout(cleanedBody,flags,font)
+
+        words.forEach(value=>{
+                window.ctx.fillText(value.text,value.x,value.y);
+        })
+
+
+
+
+
+    }
     const window = new Window(WINDOW_WIDTH,WINDOW_HEIGHT,{title:BROWSER_NAME})
+
     window.ctx.font = '16px serif'
     window.ctx.fillText('Hello',8,20);
 

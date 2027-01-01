@@ -4,6 +4,12 @@ export const URL_TYPE = Object.freeze({
     DATA:Symbol('DATA'),
     LINK:Symbol('LINK'),
 })
+
+export function isURL(url){
+
+    return url.startsWith('http://') || url.startsWith('https://') || url.startsWith('file://') || url.startsWith('data:')   
+}
+
 export function URL2Obj(url){
     const isWindows = process.platform.toLowerCase().includes('win')
     if(url.startsWith('data:')){
