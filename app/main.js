@@ -5,7 +5,7 @@
 
 //import net from 'node:net'
 import { parseArgs } from './cli.js';
-import { BROWSER_NAME } from './CONFIG.js';
+import { BROWSER_NAME ,WINDOW_WIDTH,WINDOW_HEIGHT} from './CONFIG.js';
 import { removeTags , decodeCharacterEntities} from './html.js';
 import {request} from './http.js'
 import { load } from './load.js';
@@ -80,6 +80,7 @@ async function main() {
         const response = await load(url)
         let cleanedBody = removeTags(response.body)
         cleanedBody = decodeCharacterEntities(cleanedBody)
+        flags['--width'] = flags['--width'] || WINDOW_WIDTH
         const words = layout(cleanedBody,flags)
 
 
@@ -90,7 +91,7 @@ async function main() {
         process.exit(0)
 
     }
-    const window = new Window(800,600,{title:BROWSER_NAME})
+    const window = new Window(WINDOW_WIDTH,WINDOW_HEIGHT,{title:BROWSER_NAME})
     window.ctx.font = '16px serif'
     window.ctx.fillText('Hello',8,20);
 

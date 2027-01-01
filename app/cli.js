@@ -1,5 +1,6 @@
 import { COMMANDS } from "./CONFIG.js";
 
+export const NON_BOOLEAN_ARGS = ['--width']
 
 export function parseArgs(argv){
     const [command, args] = [argv[2] , argv.slice(3)];
@@ -12,10 +13,20 @@ export function parseArgs(argv){
 
     let flags = {}
     let url = null;
-    let secondUrl = null
+    let secondUrl = null;
+    let nonBooleanArg = null;
     for (let arg of args) {
+        if(nonBooleanArg){
+            flags[nonBooleanArg] = arg;
+            nonBooleanArg = null
+            continue; 
+        }
         if(arg.startsWith('-')){
-            flags[arg] = true
+            if(NON_BOOLEAN_ARGS.includes(arg)){
+                nonBooleanArg = arg;
+                continue
+            }
+            flags[arg] = true;
         }
         else{
             if(!url){
