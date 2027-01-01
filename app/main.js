@@ -10,6 +10,9 @@ import { removeTags , decodeCharacterEntities} from './html.js';
 import {request} from './http.js'
 import { load } from './load.js';
 import { resolve,URL2Obj, URL_TYPE } from './url.js';
+import { layout } from './layout.js';
+
+
 import {Window} from 'skia-canvas'
 
 
@@ -47,6 +50,8 @@ function handleText(bodyText,flags){
 
 
 
+
+
 async function main() {
     const {command,flags,url,secondUrl} = parseArgs(process.argv)
 
@@ -71,9 +76,24 @@ async function main() {
         process.exit(0)
     }
 
+    if(command == 'paint'){
+        const response = await load(url)
+        let cleanedBody = removeTags(response.body)
+        cleanedBody = decodeCharacterEntities(cleanedBody)
+        const words = layout(cleanedBody,flags)
+
+
+        words.forEach(value=>{
+            console.log(`Text ${value.x} ${value.y} "${value.text}"`)
+        })
+
+        process.exit(0)
+
+    }
     const window = new Window(800,600,{title:BROWSER_NAME})
     window.ctx.font = '16px serif'
     window.ctx.fillText('Hello',8,20);
+
 
 
 
